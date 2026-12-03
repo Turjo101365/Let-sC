@@ -13,7 +13,7 @@
 | **Competition docs** | [CHALLENGE.md](CHALLENGE.md) · [RULES.md](RULES.md) · [EVALUATION.md](EVALUATION.md) |
 | **Repository** | https://github.com/Turjo101365/let-sc |
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -32,6 +32,14 @@ flowchart LR
   D --> E["Possession<br/>switch after 18 frames"]
   E --> F["frame,label CSV<br/>H · A · D · X"]
 ```
+
+## Screenshots
+
+Every page, one picture each. APEX has no user interface; these are the analysis figures already in `reports/`.
+
+<table>
+<tr><td width="50%" valign="top"><img src="reports/domain_shift.png" alt="Domain-shift analysis"><br><sub><b>Domain shift between halves</b></sub></td><td width="50%" valign="top"><img src="reports/learning_curves.png" alt="Learning curves"><br><sub><b>Learning curves</b></sub></td></tr>
+</table>
 
 ## Quick start
 
