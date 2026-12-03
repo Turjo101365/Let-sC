@@ -1,3 +1,70 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="Let'sC · APEX: Frame-by-frame ball possession, decided by rules." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+**Team Let'sC's submission to Metrica Sports' *More than a Hack 2027*, Phase 1: Ball Possession.** APEX labels every one of the 199,319 frames of FC Barcelona vs Athletic Club as home, away, dead ball or ungraded — using only rules over the automatic tactical tracking. Nothing is trained and no labels are used.
+
+[![More than a Hack: 2027](https://img.shields.io/badge/More%20than%20a%20Hack-2027-0F766E)](https://github.com/metrica-sports/more-than-a-hack-2027) ![Python: 3](https://img.shields.io/badge/Python-3-1F1214?logo=python) ![method: rule-based](https://img.shields.io/badge/method-rule--based-1F1214) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1F1214)](LICENSE)
+
+|  |  |
+| --- | --- |
+| **Technical write-up** | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) |
+| **Competition docs** | [CHALLENGE.md](CHALLENGE.md) · [RULES.md](RULES.md) · [EVALUATION.md](EVALUATION.md) |
+| **Repository** | https://github.com/Turjo101365/let-sc |
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Label ball possession for every frame of a full match from automatic tracking data.
+- **What we built.** APEX, a deterministic pipeline: ball track → proximity evidence → dead-ball and in-flight detection → possession with hysteresis.
+- **How versions were chosen.** Without the forbidden public ground truth: a self-check against Metrica’s automatic Smart Tagging, with paired bootstrap tests per experiment.
+- **Where it stands.** Submitted. Output is deterministic (fixed SHA-256) and regenerates in about 6 seconds.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Tactical tracking<br/>(ATD)"] --> B["Ball track<br/>bridge gaps ≤ 4 frames"]
+  B --> C["Proximity evidence<br/>spatial · motion · interaction"]
+  C --> D["Dead ball & ball in flight"]
+  D --> E["Possession<br/>switch after 18 frames"]
+  E --> F["frame,label CSV<br/>H · A · D · X"]
+```
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python apex_architecture_model.py
+python evaluation/validate_submission.py "evaluation/results/Let'sC.csv"
+python evaluation/self_check.py "evaluation/results/Let'sC.csv"
+```
+
+## Limitations
+
+- Rules were tuned on one match; behaviour on other matches is untested.
+- The self-check measures agreement with automatic tagging, not with human ground truth.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Samprity Haque | Team member | — |
+| Tanmoy Chowdhury Turjo | Team member | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+Released under the [MIT licence](LICENSE).
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # More than a Hack 2027 — Phase 1: Ball Possession
 ## Submission by Team **Let'sC**
 
@@ -135,3 +202,9 @@ To rebuild the technical document PDF from the Markdown: `python export_pdf.py`.
 
 ---
 *Team Let'sC — More than a Hack 2027.*
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-label="Let'sC · APEX: Frame-by-frame ball possession, decided by rules.">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#141212"/><stop offset="1" stop-color="#0b0a0a"/></linearGradient>
+<radialGradient id="g"><stop stop-color="#0f766e" stop-opacity=".45"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></radialGradient>
+<pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2f2b29" stroke-opacity=".7"/></pattern></defs>
+<rect width="1200" height="380" rx="14" fill="url(#b)"/><rect width="1200" height="380" rx="14" fill="url(#p)" opacity=".5"/>
+<circle cx="1010" cy="190" r="230" fill="url(#g)"><animate attributeName="opacity" values=".6;1;.6" dur="6s" repeatCount="indefinite"/></circle>
+<circle cx="1010" cy="190" r="120" fill="none" stroke="#0f766e" stroke-opacity=".5"/>
+<circle cx="1010" cy="190" r="92" fill="none" stroke="#f3f1ee" stroke-opacity=".18" stroke-dasharray="6 10"><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="40s" repeatCount="indefinite"/></circle>
+<g><circle cx="1130" cy="190" r="6" fill="#0f766e"/><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="14s" repeatCount="indefinite"/></g>
+<text x="1010" y="214" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="72" fill="#f3f1ee">L</text>
+<path d="M30 30H1170V350H30Z" fill="none" stroke="#2f2b29"/>
+<text x="64" y="92" font-family="Consolas,Menlo,monospace" font-size="13" letter-spacing="3" fill="#0f766e">TANMOY CHOWDHURY TURJO · GITHUB</text>
+<text x="64" y="179" font-family="Georgia,'Times New Roman',serif" font-size="64" letter-spacing="-1" fill="#f3f1ee">Let'sC · APEX<tspan fill="#0f766e">.</tspan></text>
+<text x="64" y="262" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#a9a29c">Frame-by-frame ball possession, decided by rules.</text>
+<rect x="64" y="300" width="60" height="26" rx="13" fill="none" stroke="#0f766e" stroke-opacity=".55"/><text x="94" y="318" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="12" fill="#f3f1ee">Python</text><rect x="133.6" y="300" width="113" height="26" rx="13" fill="none" stroke="#0f766e" stroke-opacity=".55"/><text x="190" y="318" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="12" fill="#f3f1ee">Tracking data</text><rect x="256.4" y="300" width="90" height="26" rx="13" fill="none" stroke="#0f766e" stroke-opacity=".55"/><text x="301" y="318" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="12" fill="#f3f1ee">Rule-based</text><rect x="356.4" y="300" width="113" height="26" rx="13" fill="none" stroke="#0f766e" stroke-opacity=".55"/><text x="413" y="318" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="12" fill="#f3f1ee">Deterministic</text>
+</svg>
