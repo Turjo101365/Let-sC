@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-label="Let'sC · APEX: Frame-by-frame ball possession, decided by rules.">
 <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf8f6"/><stop offset="1" stop-color="#f1ece7"/></linearGradient>
 <radialGradient id="g"><stop stop-color="#0f766e" stop-opacity=".45"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></radialGradient>
-<pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ddd3cb" stroke-opacity=".7"/></pattern></defs>
+<pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ddd3cb" stroke-opacity=".7"/></pattern><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#094944"/><stop offset="1" stop-color="#031918"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".28"/></filter><clipPath id="tc"><rect x="915" y="95" width="190" height="190" rx="54"/></clipPath></defs>
 <rect width="1200" height="380" rx="14" fill="url(#b)"/><rect width="1200" height="380" rx="14" fill="url(#p)" opacity=".5"/>
-<circle cx="1010" cy="190" r="230" fill="url(#g)"><animate attributeName="opacity" values=".6;1;.6" dur="6s" repeatCount="indefinite"/></circle>
-<circle cx="1010" cy="190" r="120" fill="none" stroke="#0f766e" stroke-opacity=".5"/>
-<circle cx="1010" cy="190" r="92" fill="none" stroke="#1d1716" stroke-opacity=".18" stroke-dasharray="6 10"><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="40s" repeatCount="indefinite"/></circle>
-<g><circle cx="1130" cy="190" r="6" fill="#0f766e"/><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="14s" repeatCount="indefinite"/></g>
-<text x="1010" y="214" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="72" fill="#1d1716">L</text>
+<circle cx="1010" cy="190" r="200" fill="url(#g)" opacity=".75"/>
+<circle cx="1010" cy="190" r="128" fill="none" stroke="#0f766e" stroke-opacity=".35"/>
+<circle cx="1010" cy="190" r="150" fill="none" stroke="#0f766e" stroke-opacity=".18" stroke-dasharray="3 9"><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="60s" repeatCount="indefinite"/></circle>
+<g><circle cx="1138" cy="190" r="4" fill="#0f766e"/><animateTransform attributeName="transform" type="rotate" from="0 1010 190" to="360 1010 190" dur="14s" repeatCount="indefinite"/></g>
+<g filter="url(#s)"><rect x="915" y="95" width="190" height="190" rx="54" fill="url(#m)"/><g transform="translate(950 130) scale(5)"><g fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7a16 16 20 0 1 10.98 4.362"/><path d="M12 12a13 13 0 0 1-8.66 5"/><path d="M16.83 13.634a16 16 0 0 1-9.267 7.328"/><path d="M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10"/><path d="M8.17 15.366a16 16 0 0 1-1.713-11.69"/><circle cx="12" cy="12" r="10"/></g></g><rect x="915.5" y="95.5" width="189" height="189" rx="53.5" fill="none" stroke="#ffffff" stroke-opacity=".18"/></g>
 <path d="M30 30H1170V350H30Z" fill="none" stroke="#ddd3cb"/>
 <text x="64" y="92" font-family="Consolas,Menlo,monospace" font-size="13" letter-spacing="3" fill="#0f766e">TANMOY CHOWDHURY TURJO · GITHUB</text>
 <text x="64" y="179" font-family="Georgia,'Times New Roman',serif" font-size="64" letter-spacing="-1" fill="#1d1716">Let'sC · APEX<tspan fill="#0f766e">.</tspan></text>
