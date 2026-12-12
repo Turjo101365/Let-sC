@@ -1,217 +1,196 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
-  <img alt="Let'sC · APEX: Frame-by-frame ball possession, decided by rules." src="docs/brand/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg?v=2">
+    <img alt="Let'sC · APEX: Frame-by-frame ball possession, decided by rules." src="docs/brand/banner-light.svg?v=2" width="100%">
+  </picture>
+</p>
 
-**Team Let'sC's submission to Metrica Sports' *More than a Hack 2027*, Phase 1: Ball Possession.** APEX labels every one of the 199,319 frames of FC Barcelona vs Athletic Club as home, away, dead ball or ungraded — using only rules over the automatic tactical tracking. Nothing is trained and no labels are used.
+<h1 align="center">Let'sC · APEX</h1>
 
-[![More than a Hack: 2027](https://img.shields.io/badge/More%20than%20a%20Hack-2027-0F766E)](https://github.com/metrica-sports/more-than-a-hack-2027) ![Python: 3](https://img.shields.io/badge/Python-3-1F1214?logo=python) ![method: rule-based](https://img.shields.io/badge/method-rule--based-1F1214) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1F1214)](LICENSE)
+<p align="center">Frame-by-frame ball possession, decided by rules: every one of the 199,319 frames of FC Barcelona vs Athletic Club labelled home, away, dead ball or ungraded</p>
 
-|  |  |
-| --- | --- |
-| **Technical write-up** | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) |
-| **Competition docs** | [CHALLENGE.md](CHALLENGE.md) · [RULES.md](RULES.md) · [EVALUATION.md](EVALUATION.md) |
-| **Repository** | https://github.com/Turjo101365/let-sc |
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/NumPy-pandas-013243?logo=numpy&logoColor=white" alt="NumPy and pandas">
+  <img src="https://img.shields.io/badge/method-rule--based-0F766E" alt="Rule-based">
+  <img src="https://img.shields.io/badge/output-deterministic-6E40C9" alt="Deterministic output">
+  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f" alt="26 tests passing">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+</p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+<p align="center">Team Let'sC's submission to Metrica Sports' <b>More than a Hack 2027</b>, Phase 1: Ball Possession.</p>
 
-## In 30 seconds
+| | |
+|---|---|
+| **Technical write-up** | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) · PDF: `Let'sC.pdf` |
+| **Competition docs** | [CHALLENGE.md](CHALLENGE.md) · [RULES.md](RULES.md) · [EVALUATION.md](EVALUATION.md) · [DATA.md](DATA.md) · [SUBMISSION.md](SUBMISSION.md) |
+| **Repository** | <https://github.com/Turjo101365/Let-sC> |
 
-- **The problem.** Label ball possession for every frame of a full match from automatic tracking data.
-- **What we built.** APEX, a deterministic pipeline: ball track → proximity evidence → dead-ball and in-flight detection → possession with hysteresis.
-- **How versions were chosen.** Without the forbidden public ground truth: a self-check against Metrica’s automatic Smart Tagging, with paired bootstrap tests per experiment.
-- **Where it stands.** Submitted. Output is deterministic (fixed SHA-256) and regenerates in about 6 seconds.
+## Contents
 
-## How it works
+- [Overview](#overview)
+- [Figures](#figures)
+- [Architecture](#architecture)
+- [Pipeline](#pipeline)
+- [How versions were chosen](#how-versions-were-chosen)
+- [Results](#results)
+- [Quick start](#quick-start)
+- [Reliability](#reliability)
+- [Limitations](#limitations)
+- [Rules compliance](#rules-compliance)
+- [Credits](#credits)
+- [Team](#team)
+
+## Overview
+
+The task is to label ball possession for every frame of a full match from automatic tracking data: `H` (home), `A` (away), `D` (dead ball) or `X` (ungraded). APEX does it with a deterministic, rule-based pipeline over the tactical tracking — nothing is trained and no labels are used.
+
+Two rules hold everywhere: **no ground truth is used to choose a version** (the competition forbids it), and **the output is deterministic** — re-running the pipeline reproduces the submitted file byte for byte.
+
+### Key features
+
+- **Ball track:** bridges gaps of up to 4 frames and flags the ball off the pitch.
+- **Proximity evidence:** spatial, motion and interaction cues for each visible-ball frame.
+- **Dead ball and ball in flight:** low player speed or ball off pitch is dead; a ball faster than 8 m/s cannot be controlled.
+- **Possession with hysteresis:** switches only after 18 consecutive frames of opponent control.
+- **Label-free self-check:** compares versions against Metrica's automatic Smart Tagging with a paired bootstrap.
+- **Experiments:** each one replaces exactly one stage, with the outcome recorded.
+
+### Deliverables
+
+| Deliverable | Where |
+|---|---|
+| Possession file | `evaluation/results/Let'sC.csv`, regenerated by the pipeline (results are gitignored) |
+| Public code repository | <https://github.com/Turjo101365/Let-sC> |
+| Technical document | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md); `Let'sC.pdf` is built from it by `export_pdf.py` |
+
+## Figures
+
+APEX has no user interface; these are analysis figures from `reports/`.
+
+<table>
+<tr><td width="50%" valign="top"><img src="reports/domain_shift.png" alt="Domain-shift analysis"><br><sub><b>Domain shift between halves</b></sub></td><td width="50%" valign="top"><img src="reports/learning_curves.png" alt="Learning curves"><br><sub><b>Learning curves (external-data experiment)</b></sub></td></tr>
+</table>
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  A["Tactical tracking<br/>(ATD)"] --> B["Ball track<br/>bridge gaps ≤ 4 frames"]
-  B --> C["Proximity evidence<br/>spatial · motion · interaction"]
-  C --> D["Dead ball & ball in flight"]
-  D --> E["Possession<br/>switch after 18 frames"]
-  E --> F["frame,label CSV<br/>H · A · D · X"]
+    A["Tactical tracking<br/>(ATD XML + TXT)"] --> B["Ball track<br/>bridge gaps ≤ 4 frames"]
+    B --> C["Proximity evidence<br/>spatial · motion · interaction"]
+    C --> D["Dead ball &amp; ball in flight"]
+    D --> E["Possession<br/>switch after 18 frames"]
+    E --> F["frame,label CSV<br/>H · A · D · X"]
+    T["Smart Tagging"] -. "self-check only" .-> S["evaluation/self_check.py"]
+    F --> S
 ```
 
-## Screenshots
+| File | Responsibility |
+|---|---|
+| `apex_architecture_model.py` | The submitted pipeline |
+| `evaluation/self_check.py` | Label-free comparison against Smart Tagging, with paired bootstrap |
+| `evaluation/validate_submission.py`, `run_evaluation.py` | Format validator and competition scorer |
+| `experiments/` | Audit, isolated variants, failure cases, contact and tag-restart experiments |
+| `tests/` | Synthetic pass, interception, deflection and restart scenes |
+| `reports/` | Analysis figures |
+| `export_pdf.py` | Renders the technical document to PDF |
+| `starter/`, `games.py` | Competition starter kit |
 
-Every page, one picture each. APEX has no user interface; these are the analysis figures already in `reports/`.
+## Pipeline
 
-<table>
-<tr><td width="50%" valign="top"><img src="reports/domain_shift.png" alt="Domain-shift analysis"><br><sub><b>Domain shift between halves</b></sub></td><td width="50%" valign="top"><img src="reports/learning_curves.png" alt="Learning curves"><br><sub><b>Learning curves</b></sub></td></tr>
-</table>
-
-## Quick start
-
-```bash
-pip install -r requirements.txt
-python apex_architecture_model.py
-python evaluation/validate_submission.py "evaluation/results/Let'sC.csv"
-python evaluation/self_check.py "evaluation/results/Let'sC.csv"
-```
-
-## Limitations
-
-- Rules were tuned on one match; behaviour on other matches is untested.
-- The self-check measures agreement with automatic tagging, not with human ground truth.
-
-## Team
-
-| Name | Role | GitHub |
-| --- | --- | --- |
-| Samprity Haque | Team member | — |
-| Tanmoy Chowdhury Turjo | Team member | [@Turjo101365](https://github.com/Turjo101365) |
-
-## Licence
-
-Released under the [MIT licence](LICENSE).
-
-## Full technical documentation
-
-The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
-
-<details>
-<summary><b>Open the full documentation</b></summary>
-
-# More than a Hack 2027 — Phase 1: Ball Possession
-## Submission by Team **Let'sC**
-
-[![Competition](https://img.shields.io/badge/Competition-More%20than%20a%20Hack%202027-blue)](https://github.com/metrica-sports/more-than-a-hack-2027)
-[![Team](https://img.shields.io/badge/Team-Let'sC-teal)](https://github.com/Turjo101365/Let-sC)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-
-Frame-by-frame ball possession for FC Barcelona (H) vs Athletic Club (A): one label per frame of the
-tactical video — `H`, `A`, `D` (dead ball) or `X` (ungraded) — for all **199,319** frames.
-
-The competition's own documentation is unchanged: [CHALLENGE.md](CHALLENGE.md), [DATA.md](DATA.md),
-[EVALUATION.md](EVALUATION.md), [RULES.md](RULES.md), [SUBMISSION.md](SUBMISSION.md).
-
----
-
-## What APEX does
-
-APEX is a **rule-based** pipeline over the automatic tactical tracking. Nothing is trained and no
-labels are used. Full write-up: **[TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md)**.
-
-```
-tactical ATD ──► ball track (bridge gaps ≤ 4 frames, flag off-pitch)
-             ──► proximity evidence per visible-ball frame
-                   spatial:     nearest home / away distance (logistic, 3 m)
-                   motion:      distance shortened by approach speed over 0.25 s
-                   interaction: soft home/away share, exp(-d / 2.5 m)
-             ──► dead ball: mean player speed < 1.32 m/s for 60+ frames, or ball off pitch
-             ──► controllable ball: faster than 8 m/s over the ground = in flight, no control
-             ──► possession: switch after 18 consecutive frames of opponent control (≤ 3 m);
-                 hold through missing ball; each restart starts with the team at the ball
-             ──► frame,label CSV (deterministic)
-```
+| # | Stage | Rule |
+|---|---|---|
+| 1 | Ball track | Bridge gaps of up to 4 frames; flag the ball off the pitch |
+| 2 | Spatial | Nearest home / away player distance through a logistic at 3 m |
+| 3 | Motion | Distance shortened by approach speed over 0.25 s |
+| 4 | Interaction | Soft home / away share, exp(−d / 2.5 m) |
+| 5 | Dead ball | Mean player speed below 1.32 m/s for 60+ frames, or the ball off the pitch |
+| 6 | In flight | A ball faster than 8 m/s over the ground cannot be controlled |
+| 7 | Possession | Switch after 18 consecutive frames of opponent control within 3 m; hold through a missing ball; each restart starts with the team at the ball |
 
 ## How versions were chosen
 
-[RULES.md](RULES.md) forbids using the public 5-minute ground truth to choose between versions, so we
-compare versions with [`evaluation/self_check.py`](evaluation/self_check.py). It scores a file
-against Metrica's **automatic** Smart Tagging: team agreement inside attacking phases, transition
-timing, which team takes each tagged restart, possession durations and flicker, with a paired
-bootstrap against a baseline. Every experiment lives in [`experiments/`](experiments/) and replaces
-exactly one stage:
+The rules forbid using the public 5-minute ground truth to choose between versions, so versions are compared with `evaluation/self_check.py`: team agreement inside attacking phases, transition timing, restart teams, possession durations and flicker, against Metrica's automatic Smart Tagging.
 
 | Experiment | Outcome |
-| :--- | :--- |
-| Restart rule (team at the ball when play resumes) | **Kept** |
-| Speed gate (no control of a ball faster than 8 m/s) | **Kept**: team agreement up, flicker down; 2 of 24 tagged transitions lost |
-| Backdating confirmed hand-overs | Rejected (lowers team agreement) |
+|---|---|
+| Restart rule (team at the ball when play resumes) | Kept |
+| Speed gate (no control of a ball faster than 8 m/s) | Kept: team agreement up, flicker down; 2 of 24 tagged transitions lost |
+| Backdating confirmed hand-overs | Rejected (lower team agreement) |
 | HMM / Viterbi segmentation | Rejected (no better than hysteresis at equal stability; worse restarts) |
-| Majority-vote restarts | Rejected (worse than first sighting) |
-| Ball-gap rebuilding | No effect (the provided ball track has no plausible short gaps) |
-| Broadcast fusion | Not possible (broadcast tracking file not in our download) |
-| Contact-aware touches from the ball's path | Rejected (ball-track noise floor above most touches; removed no false hand-overs) |
-| Set-piece tags as restart input | Rejected (small held-out gain, split case by case; not independently validated) |
-| LightGBM trained on external IDSSE Bundesliga matches (CC BY 4.0) | Not adopted: better on held-out Bundesliga matches, but transfer to Metrica tracking unproven ([OVERFITTING_REPORT.md](OVERFITTING_REPORT.md), [external data](experiments/EXTERNAL_DATA.md)) |
+| Majority-vote restarts | Rejected |
+| Ball-gap rebuilding | No effect |
+| Contact-aware touches from the ball's path | Rejected (ball-track noise above most touches) |
+| Set-piece tags as restart input | Rejected (not independently validated) |
+| LightGBM on external IDSSE Bundesliga matches (CC BY 4.0) | Not adopted: transfer to Metrica tracking unproven ([OVERFITTING_REPORT.md](OVERFITTING_REPORT.md)) |
 
-The submitted pipeline is the 8 m/s speed-gate model. Numbers, failure cases and the decision rule
-are in section 5 of the technical document; contact and tag details are in
-[experiments/CONTACT_RESULTS.md](experiments/CONTACT_RESULTS.md).
+## Results
 
-**Public-window sanity check**, scored only after each decision (17 possessions; differences
-this size are within noise, and the speed gate is a tie here):
+Public-window sanity check, scored only after each decision (17 possessions; differences this size are within noise):
 
 | File | spellF1 | macroF1 |
-| :--- | :---: | :---: |
+|---|---|---|
 | **Let'sC (submitted)** | 0.4842 | 0.8058 |
 | Previous version (restart rule only) | 0.4878 | 0.8052 |
 | baseline_smooth125 | 0.4242 | 0.5812 |
 | baseline_smooth50 (published floor) | 0.3256 | 0.6207 |
 
+| Check | Command | Result |
+|---|---|---|
+| Unit tests (12 Dec 2026) | `python -m unittest discover -s tests` | 26 passed |
+| Determinism | `python apex_architecture_model.py` | SHA-256 `78d1e7c0…f4c1074c3b1af`, about 6 s |
+
 There is no live leaderboard; the official score is computed by the organisers on the full match.
 
----
-
-## Reproduce the submission
+## Quick start
 
 ```bash
-git clone https://github.com/Turjo101365/Let-sC.git
-cd Let-sC
 pip install -r requirements.txt
-```
-
-Unpack the match data into `data/` (see [data/README.md](data/README.md)). Only the tactical files
-are needed:
-
-```
-data/tactical/BAR-ATH_tactical_atd.xml
-data/tactical/BAR-ATH_tactical_atd.txt
-data/tactical/BAR-ATH_tactical_smart_tagging.xml   (self-check only)
-```
-
-```bash
+# unpack the match data into data/ (see data/README.md); only the tactical files are needed
 python apex_architecture_model.py
 python evaluation/validate_submission.py "evaluation/results/Let'sC.csv"
 python evaluation/self_check.py "evaluation/results/Let'sC.csv"
-python evaluation/run_evaluation.py
+python -m unittest discover -s tests
 ```
 
-`apex_architecture_model.py` writes `evaluation/results/Let'sC.csv` and an identical
-`Let_sC.csv` (no apostrophe) in about 6 s. The output is deterministic, with Unix line endings on
-every operating system — SHA-256
-`78d1e7c05f4d9cd062281d0bf98016f1f100d7efac7c6382e86f4c1074c3b1af`.
+Rerun every experiment with `python experiments/variants.py`; rebuild the PDF with `python export_pdf.py`.
 
-To rerun every experiment: `python experiments/variants.py`, then
-`python evaluation/self_check.py data/cache/variants/*.csv --baseline data/cache/variants/base.csv`.
+## Reliability
 
-To rebuild the technical document PDF from the Markdown: `python export_pdf.py`.
+| Layer | What it does |
+|---|---|
+| Determinism | Fixed output (same SHA-256) with Unix line endings on every OS |
+| Isolation | Each experiment changes one stage only, compared with a paired bootstrap |
+| Tests | 26 synthetic-scene tests: passes, interceptions, deflections, restarts |
+| Pinned versions | `requirements.txt` pins the exact library versions used for the submission |
 
----
+## Limitations
 
-## The three deliverables
-
-| Deliverable | Where |
-| :--- | :--- |
-| Possession file | `evaluation/results/Let'sC.csv`, regenerated by the command above (not committed: results are gitignored) |
-| Public code repository | https://github.com/Turjo101365/Let-sC |
-| Technical document | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md); `Let'sC.pdf` is built from it by `export_pdf.py` |
-
-## Repository map
-
-| Path | What |
-| :--- | :--- |
-| `apex_architecture_model.py` | The submitted pipeline |
-| `evaluation/self_check.py` | Label-free comparison against Smart Tagging, with paired bootstrap |
-| `experiments/` | Audit, isolated variants, failure cases, contact and tag-restart experiments |
-| `tests/` | Synthetic pass, interception, deflection and restart scenes (`python -m unittest discover -s tests`) |
-| `export_pdf.py` | Renders `TECHNICAL_DOCUMENT.md` to PDF |
-| `evaluation/`, `starter/`, `games.py` | Competition scorer, validator and starter kit |
+- Rules were tuned on one match; behaviour on other matches is untested.
+- The self-check measures agreement with automatic tagging, not with human ground truth.
+- The broadcast tracking file was not in the download, so broadcast fusion was not possible.
 
 ## Rules compliance
 
-- **No hand labels** on the provided game; every label comes from the code above.
-- **No ground truth used for training or selection.** The public window was used for format checks and a sanity check after each decision.
-- **Deterministic.** Re-running the pipeline reproduces the submitted file exactly.
-- **No match data in the repository.** `data/` and `evaluation/results/*.csv` are gitignored.
+- No hand labels on the provided game; every label comes from the code.
+- No ground truth used for training or selection; the public window was used only for format checks and a sanity check after each decision.
+- No match data in the repository: `data/` and `evaluation/results/*.csv` are gitignored.
 
----
-*Team Let'sC — More than a Hack 2027.*
+## Credits
 
-</details>
+- Match data and Smart Tagging: Metrica Sports, More than a Hack 2027. External experiment data: IDSSE Bundesliga matches (CC BY 4.0).
+- Open-source packages: NumPy, pandas, reportlab.
+- Citation: [CITATION.cff](CITATION.cff). Original README content: [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+- License: [MIT](LICENSE).
+
+## Team
+
+Team: **Let'sC**
+
+| Name | Role | GitHub |
+|---|---|---|
+| Samprity Haque | Team member | — |
+| Tanmoy Chowdhury Turjo | Team member | [@Turjo101365](https://github.com/Turjo101365) |
 
 ---
 
