@@ -1,0 +1,89 @@
+# Builds a Docker image for every push and pull request, and pushes it to
+# Docker Hub from the default branch and from version tags (v1.2.3).
+# Needs two repository secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
+# Without them the images are still built (so CI proves the Dockerfiles work),
+# just not pushed.
+name: Docker Hub
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: lets-c-apex
+            context: .
+            dockerfile: Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide whether to push
+        id: push
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          push=false
+          if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ] && [ "$EVENT" != "pull_request" ]; then
+            case "$REF" in
+              "$DEFAULT_REF"|refs/tags/v*) push=true ;;
+              *) [ "$EVENT" = "workflow_dispatch" ] && push=true ;;
+            esac
+          fi
+          if [ -z "$DH_USER" ] || [ -z "$DH_TOKEN" ]; then
+            echo "::notice::DOCKERHUB_USERNAME / DOCKERHUB_TOKEN secrets are not set, so the image is built but not pushed."
+          fi
+          echo "enabled=$push" >> "$GITHUB_OUTPUT"
+          echo "namespace=$(echo "${DH_USER:-local}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: steps.push.outputs.enabled == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.push.outputs.namespace }}/${{ matrix.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=branch
+            type=sha,format=short
+
+      - name: Build${{ steps.push.outputs.enabled == 'true' && ' and push' || '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ steps.push.outputs.enabled == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

@@ -195,3 +195,15 @@ Team: **Let'sC**
 ---
 
 <p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
+
+## Docker
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds the image on every push and pushes `<dockerhub-user>/lets-c-apex` to Docker Hub from `main` and from `v*` tags. The match data is gated, so it is not inside the image: mount your unpacked `data/` folder.
+
+```bash
+docker run --rm -v "$PWD/data:/app/data" -v "$PWD/evaluation/results:/app/evaluation/results" <dockerhub-user>/lets-c-apex
+docker run --rm <dockerhub-user>/lets-c-apex -m unittest discover -s tests      # the 26 tests
+docker run --rm -v "$PWD/evaluation/results:/app/evaluation/results" <dockerhub-user>/lets-c-apex evaluation/validate_submission.py "evaluation/results/Let'sC.csv"
+```
+
+The image's entry point is `python`, so any script in the repository can be run the same way.
