@@ -35,8 +35,8 @@ import possession_metrics as pm  # noqa: E402
 import research  # noqa: E402
 from degrade import SIGMA, degrade  # noqa: E402
 from study_plots import plot_curves, plot_domain  # noqa: E402
+from study_tables import OUT, save, show  # noqa: E402
 
-OUT = os.path.join(idsse.ROOT, "data", "cache", "overfit")
 FROZEN = os.path.join(OUT, "frozen.json")
                      # and dropout alone give 0.439 vs 0.391; any jitter overshoots)
 K_GRID = [0, 5, 10, 20, 40, 80]
@@ -127,19 +127,6 @@ def choose_rule(train, seed):
         if best is None or s > best[0]:
             best = (s, cfg)
     return best[1]
-
-
-def save(df, name):
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + ".csv")
-    df.to_csv(path, index=False)
-    print("wrote", path)
-
-
-def show(df, by, cols):
-    with pd.option_context("display.width", 250, "display.max_columns", 30,
-                           "display.float_format", "{:.3f}".format):
-        print(df.groupby(by, sort=False)[cols].agg(["mean", "std"]).round(3))
 
 
 # ----------------------------------------------------------------------------------------------
