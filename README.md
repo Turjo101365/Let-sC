@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/NumPy-pandas-013243?logo=numpy&logoColor=white" alt="NumPy and pandas">
   <img src="https://img.shields.io/badge/method-rule--based-0F766E" alt="Rule-based">
   <img src="https://img.shields.io/badge/output-deterministic-6E40C9" alt="Deterministic output">
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f" alt="26 tests passing">
+  <img src="https://img.shields.io/badge/tests-35%20passing-2ea44f" alt="35 tests passing">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
@@ -91,7 +91,7 @@ flowchart LR
 | `evaluation/self_check.py` | Label-free comparison against Smart Tagging, with paired bootstrap |
 | `evaluation/validate_submission.py`, `run_evaluation.py` | Format validator and competition scorer |
 | `experiments/` | Audit, isolated variants, failure cases, contact and tag-restart experiments |
-| `tests/` | Synthetic pass, interception, deflection and restart scenes |
+| `tests/` | Synthetic pass, interception, deflection and restart scenes; submission format rules |
 | `reports/` | Analysis figures |
 | `export_pdf.py` | Renders the technical document to PDF |
 | `starter/`, `games.py` | Competition starter kit |
@@ -137,7 +137,7 @@ Public-window sanity check, scored only after each decision (17 possessions; dif
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests (12 Dec 2026) | `python -m unittest discover -s tests` | 26 passed |
+| Unit tests (24 Dec 2026) | `python -m unittest discover -s tests` | 35 passed |
 | Determinism | `python apex_architecture_model.py` | SHA-256 `78d1e7c0…f4c1074c3b1af`, about 6 s |
 
 There is no live leaderboard; the official score is computed by the organisers on the full match.
@@ -161,7 +161,7 @@ Rerun every experiment with `python experiments/variants.py`; rebuild the PDF wi
 |---|---|
 | Determinism | Fixed output (same SHA-256) with Unix line endings on every OS |
 | Isolation | Each experiment changes one stage only, compared with a paired bootstrap |
-| Tests | 26 synthetic-scene tests: passes, interceptions, deflections, restarts |
+| Tests | 26 synthetic-scene tests (passes, interceptions, deflections, restarts) and 9 for the submission format |
 | Pinned versions | `requirements.txt` pins the exact library versions used for the submission |
 
 ## Limitations
@@ -202,7 +202,7 @@ GitHub Actions (`.github/workflows/docker-publish.yml`) builds the image on ever
 
 ```bash
 docker run --rm -v "$PWD/data:/app/data" -v "$PWD/evaluation/results:/app/evaluation/results" <dockerhub-user>/lets-c-apex
-docker run --rm <dockerhub-user>/lets-c-apex -m unittest discover -s tests      # the 26 tests
+docker run --rm <dockerhub-user>/lets-c-apex -m unittest discover -s tests      # the 35 tests
 docker run --rm -v "$PWD/evaluation/results:/app/evaluation/results" <dockerhub-user>/lets-c-apex evaluation/validate_submission.py "evaluation/results/Let'sC.csv"
 ```
 
