@@ -1,0 +1,34 @@
+# Runs the unit tests and checks that the committed baseline entries still pass the validator.
+# None of this needs the gated match data.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate the committed baseline entries
+        run: |
+          for entry in evaluation/results/baseline_*.csv; do
+            python evaluation/validate_submission.py "$entry"
+          done
